@@ -1,0 +1,25 @@
+{
+  "model_version": "1.0.0",
+  "trained_at": "2026-12-25T05:24:44.737792Z",
+  "image_size": [
+    224,
+    224
+  ],
+  "num_classes": 5,
+  "class_mapping": {
+    "0": "No DR",
+    "1": "Mild Non-Proliferative DR",
+    "2": "Moderate Non-Proliferative DR",
+    "3": "Severe Non-Proliferative DR",
+    "4": "Proliferative DR"
+  },
+  "dataset_source": "APTOS / Diabetic Retinopathy Resized Dataset (trainLabels.csv)",
+  "split_strategy": "Patient-level GroupShuffleSplit (70/15/15)",
+  "train_samples": 2080,
+  "val_samples": 460,
+  "test_samples": 460,
+  "primary_model_path": "efficientnet_b0_dr.keras",
+  "baseline_model_path": "baseline_cnn_dr.keras",
+  "preprocessing": "Black-border crop + LAB CLAHE + 224x224 resize",
+  "hardware": "CPU"
+}

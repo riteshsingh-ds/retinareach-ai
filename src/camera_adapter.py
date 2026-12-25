@@ -92,7 +92,10 @@ class VendorSDKAdapter(RetinalCameraAdapter):
 
 
 def get_sample_retinal_images() -> list[Path]:
-    """Return sorted list of genuine sample retinal images bundled for demonstration."""
+    """Return sorted list of genuine sample retinal images (JPG, JPEG, PNG) bundled for demonstration."""
     if not SAMPLE_IMAGES_DIR.exists():
         return []
-    return sorted(SAMPLE_IMAGES_DIR.glob("*.png"))
+    files = []
+    for ext in ("*.jpg", "*.jpeg", "*.png"):
+        files.extend(SAMPLE_IMAGES_DIR.glob(ext))
+    return sorted(set(files))

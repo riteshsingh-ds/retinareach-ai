@@ -114,6 +114,7 @@ MAX_UPLOAD_MB = 20
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "bmp", "tif", "tiff"}
 
 EFFICIENTNET_MODEL_PATH = MODEL_DIR / "efficientnet_b0_dr.keras"
+TFLITE_MODEL_PATH = MODEL_DIR / "efficientnet_b0_dr_fp16.tflite"
 BASELINE_MODEL_PATH = MODEL_DIR / "baseline_cnn_dr.keras"
 MODEL_CONFIG_PATH = MODEL_DIR / "model_config.json"
 EVALUATION_METRICS_PATH = MODEL_DIR / "evaluation_metrics.json"

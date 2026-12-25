@@ -11,9 +11,10 @@ from src.config import (
     EFFICIENTNET_MODEL_PATH,
     EVALUATION_METRICS_PATH,
     MODEL_CONFIG_PATH,
+    TFLITE_MODEL_PATH,
 )
-from src.hf_model_loader import HF_MODEL_PATH, HFRetinaReachModel
 from src.preprocessing import load_image_rgb, preprocess_for_model
+from src.tflite_model_loader import TFLiteRetinaReachModel
 
 
 def load_model_metadata() -> dict:
@@ -25,22 +26,22 @@ def load_model_metadata() -> dict:
         "config": config,
         "evaluation": eval_metrics,
         "comparison": comp_metrics,
+        "tflite_available": TFLITE_MODEL_PATH.exists(),
         "efficientnet_available": EFFICIENTNET_MODEL_PATH.exists(),
         "baseline_available": BASELINE_MODEL_PATH.exists(),
-        "hf_efficientnet_available": HF_MODEL_PATH.exists(),
     }
 
 
 class RetinaReachPredictor:
-    """Loads saved Keras model artifacts once and runs inference on retinal images."""
+    """Loads local optimized TFLite or Keras model artifacts and runs inference on retinal images."""
 
-    def __init__(self, model_type: str = "efficientnet"):
+    def __init__(self, model_type: str = "tflite_fp16"):
         self.model_type = model_type
-        self.hf_wrapper = None
-        if model_type == "hf_efficientnet":
-            self.model_path = HF_MODEL_PATH
+        self.tflite_wrapper = None
+        if model_type in ("tflite_fp16", "hf_efficientnet"):
+            self.model_path = TFLITE_MODEL_PATH
         elif model_type == "efficientnet":
-            self.model_path = EFFICIENTNET_MODEL_PATH
+            self.model_path = EFFICIENTNET_MODEL_PATH if EFFICIENTNET_MODEL_PATH.exists() else TFLITE_MODEL_PATH
         else:
             self.model_path = BASELINE_MODEL_PATH
         self.model = None
@@ -49,21 +50,15 @@ class RetinaReachPredictor:
         self._load()
 
     def _load(self):
-        if self.model_type == "hf_efficientnet":
-            self.hf_wrapper = HFRetinaReachModel(auto_download=True)
-            self.model = self.hf_wrapper.model
-            self.load_error = self.hf_wrapper.load_error
+        if self.model_path == TFLITE_MODEL_PATH or self.model_type in ("tflite_fp16", "hf_efficientnet"):
+            self.tflite_wrapper = TFLiteRetinaReachModel(model_path=TFLITE_MODEL_PATH)
+            self.load_error = self.tflite_wrapper.load_error
             return
-        if self.model_type == "efficientnet" and not self.model_path.exists():
-            # Automatically fall back to Hugging Face hosted model when local artifact is absent (e.g. Streamlit Cloud)
-            self.hf_wrapper = HFRetinaReachModel(auto_download=True)
-            self.model = self.hf_wrapper.model
-            self.load_error = self.hf_wrapper.load_error
-            return
+
         if not self.model_path.exists():
             self.load_error = (
                 f"Trained model artifact not found at '{self.model_path.name}'. "
-                "Run `python -m src.train` locally or configure external model hosting."
+                "Ensure `model/efficientnet_b0_dr_fp16.tflite` or `model/baseline_cnn_dr.keras` is present."
             )
             return
         try:
@@ -73,12 +68,19 @@ class RetinaReachPredictor:
 
     @property
     def is_ready(self) -> bool:
+        if self.tflite_wrapper is not None:
+            return self.tflite_wrapper.is_ready
         return self.model is not None
+
+    @property
+    def explain_target(self):
+        """Return the active Keras Model or TFLiteRetinaReachModel for Grad-CAM / Spatial Attribution."""
+        return self.tflite_wrapper if self.tflite_wrapper is not None else self.model
 
     def predict(self, source) -> dict:
         """Run inference on a single retinal image (path, bytes, PIL, or ndarray)."""
-        if self.hf_wrapper is not None:
-            return self.hf_wrapper.predict(source)
+        if self.tflite_wrapper is not None:
+            return self.tflite_wrapper.predict(source)
         if not self.is_ready:
             raise RuntimeError(self.load_error or "Model is not loaded.")
 

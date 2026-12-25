@@ -47,20 +47,21 @@ def main():
         st.session_state["lang"] = lang_choice
 
         pages = [
-            ("Home", "🏠 " + t("nav_home", lang_choice)),
-            ("Dashboard", "📊 " + t("nav_dashboard", lang_choice)),
-            ("AI Screening", "🔬 " + t("nav_ai_screening", lang_choice)),
-            ("Live Camp", "📷 " + t("nav_live_camp", lang_choice)),
-            ("Patients & Camps", "🧑‍⚕️ " + t("nav_patients", lang_choice)),
-            ("Gemini Assistant", "🤖 " + t("nav_gemini", lang_choice)),
-            ("Camp Analytics", "📈 " + t("nav_analytics", lang_choice)),
-            ("Report Center", "📄 " + t("nav_reports", lang_choice)),
-            ("Presentation Mode", "🎓 " + t("nav_presentation", lang_choice)),
-            ("About Project", "ℹ️ " + t("nav_about", lang_choice)),
+            ("Home", t("nav_home", lang_choice)),
+            ("Dashboard", t("nav_dashboard", lang_choice)),
+            ("AI Screening", t("nav_ai_screening", lang_choice)),
+            ("Live Camp", t("nav_live_camp", lang_choice)),
+            ("Patients & Camps", t("nav_patients", lang_choice)),
+            ("Gemini Assistant", t("nav_gemini", lang_choice)),
+            ("Camp Analytics", t("nav_analytics", lang_choice)),
+            ("Report Center", t("nav_reports", lang_choice)),
+            ("Presentation Mode", t("nav_presentation", lang_choice)),
+            ("About Project", t("nav_about", lang_choice)),
         ]
         page_keys = [p[0] for p in pages]
         page_labels = {p[0]: p[1] for p in pages}
 
+        st.markdown('<div class="rr-nav-group">Clinical &amp; Screening</div>', unsafe_allow_html=True)
         selected = st.radio(
             "Navigation",
             page_keys,
@@ -71,19 +72,22 @@ def main():
         st.session_state["nav_page"] = selected
 
         st.markdown("---")
-        # Role Authentication Panel
-        st.markdown("### 🔐 Operator Access")
+        st.markdown("#### Operator Access")
         if st.session_state.get("auth_role"):
             st.success(f"Signed in: **{st.session_state['auth_user']}** ({st.session_state['auth_role']})")
-            if st.button("Sign Out", use_container_width=True):
+            if st.button("Sign Out", width="stretch"):
                 logout_user()
                 st.rerun()
         else:
             with st.expander("Sign In (Worker / Admin)"):
                 role_sel = st.selectbox("Role", [ROLE_WORKER, ROLE_ADMIN])
                 op_name = st.text_input("Operator Name", placeholder="e.g. Camp Officer")
-                passcode = st.text_input("Passcode", type="password", help="Demo defaults: camp@tit2029 (Worker), admin@tit2029 (Admin)")
-                if st.button("Sign In", use_container_width=True):
+                passcode = st.text_input(
+                    "Passcode",
+                    type="password",
+                    help="Demo defaults: camp@tit2029 (Worker), admin@tit2029 (Admin)",
+                )
+                if st.button("Sign In", width="stretch"):
                     if login_user(role_sel, op_name, passcode):
                         st.success("Authenticated.")
                         st.rerun()
@@ -92,7 +96,6 @@ def main():
 
         st.caption(f"{PROJECT_NAME} • {INSTITUTION_SHORT} • {DEVELOPER_NAME}")
 
-    # Route to active page
     page_map = {
         "Home": render_home_page,
         "Dashboard": render_dashboard_page,

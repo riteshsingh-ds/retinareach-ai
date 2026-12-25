@@ -155,6 +155,7 @@ def render_presentation_page(lang: str = "en"):
             unsafe_allow_html=True,
         )
     elif slide == 6:
+        from PIL import Image
         cols = st.columns(5)
         samples = get_sample_retinal_images()
         for i, c in enumerate(cols):
@@ -162,9 +163,14 @@ def render_presentation_page(lang: str = "en"):
             with c:
                 st.markdown(f"**Class {i}: {info['short']}**")
                 st.caption(info["badge"])
-                m = [s for s in samples if f"sample_class{i}_" in s.name]
+                m = [s for s in samples if f"sample_class{i}_" in s.name and s.exists()]
                 if m:
-                    st.image(str(m[0]), use_container_width=True)
+                    try:
+                        st.image(Image.open(m[0]).convert("RGB"), width="stretch")
+                    except Exception:
+                        st.markdown(f'<div class="rr-placeholder">Sample Class {i}</div>', unsafe_allow_html=True)
+                else:
+                    st.markdown(f'<div class="rr-placeholder">Sample Class {i}</div>', unsafe_allow_html=True)
     elif slide == 7:
         meta = load_model_metadata()
         comp = meta.get("comparison", {})

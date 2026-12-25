@@ -135,11 +135,12 @@ def assess_retinal_quality(
     ])
     corner_darkness = float(np.mean(corners < 35))
     warm_retinal_tone = (r_mean > b_mean + 8.0) and (r_mean > 30.0)
-    fov_score = round(0.6 * float(warm_retinal_tone) + 0.4 * corner_darkness, 2)
+    fov_score = round(0.5 * float(warm_retinal_tone) + 0.5 * corner_darkness, 2)
 
-    if not warm_retinal_tone and corner_darkness < 0.3:
+    if corner_darkness < 0.35 or not warm_retinal_tone:
         issues.append(
-            "Image does not appear to match typical retinal fundus color/field-of-view characteristics."
+            "Image does not match retinal fundus field-of-view (circular dark border and retinal tone required). "
+            "Standard webcam portraits or unframed photos cannot be used for retinal screening."
         )
         severe = True
 

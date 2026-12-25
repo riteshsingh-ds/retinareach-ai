@@ -61,6 +61,12 @@ class TestRetinaReach(unittest.TestCase):
         q_white = assess_retinal_quality(white)
         self.assertFalse(q_white["passed"])
 
+        # Simulated webcam portrait (warm indoor skin/wall, bright corners -> no circular fundus border)
+        webcam_sim = np.full((224, 224, 3), [170, 145, 130], dtype=np.uint8)
+        q_webcam = assess_retinal_quality(webcam_sim)
+        self.assertFalse(q_webcam["passed"])
+        self.assertIn("Image quality insufficient", q_webcam["message"])
+
     def test_database_and_pdf_pipeline(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             db_file = Path(tmpdir) / "test.db"

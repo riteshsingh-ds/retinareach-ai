@@ -22,13 +22,13 @@ from src.preprocessing import load_image_rgb
 from src.quality_check import assess_retinal_quality
 
 
-@st.cache_resource(show_spinner="Loading RetinaReach inference model...")
+@st.cache_resource(show_spinner="Loading RetinaReach AI model from Hugging Face...")
 def _get_predictor() -> RetinaReachPredictor:
-    return RetinaReachPredictor(model_type="efficientnet")
+    return RetinaReachPredictor(model_type="hf_efficientnet")
 
 
 def render_live_camp_page(lang: str = "en"):
-    st.markdown("## 📷 LIVE RETINAL SCREENING CENTER")
+    st.markdown("## Live Retinal Screening Center")
     st.markdown(
         """
         <div class="rr-card" style="border-left:4px solid #F59E0B;padding:0.9rem 1.2rem;">

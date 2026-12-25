@@ -54,6 +54,12 @@ class RetinaReachPredictor:
             self.model = self.hf_wrapper.model
             self.load_error = self.hf_wrapper.load_error
             return
+        if self.model_type == "efficientnet" and not self.model_path.exists():
+            # Automatically fall back to Hugging Face hosted model when local artifact is absent (e.g. Streamlit Cloud)
+            self.hf_wrapper = HFRetinaReachModel(auto_download=True)
+            self.model = self.hf_wrapper.model
+            self.load_error = self.hf_wrapper.load_error
+            return
         if not self.model_path.exists():
             self.load_error = (
                 f"Trained model artifact not found at '{self.model_path.name}'. "

@@ -12,6 +12,7 @@ from src.config import (
     EVALUATION_METRICS_PATH,
     MODEL_CONFIG_PATH,
 )
+from src.hf_model_loader import HF_MODEL_PATH, HFRetinaReachModel
 from src.preprocessing import load_image_rgb, preprocess_for_model
 
 
@@ -26,6 +27,7 @@ def load_model_metadata() -> dict:
         "comparison": comp_metrics,
         "efficientnet_available": EFFICIENTNET_MODEL_PATH.exists(),
         "baseline_available": BASELINE_MODEL_PATH.exists(),
+        "hf_efficientnet_available": HF_MODEL_PATH.exists(),
     }
 
 
@@ -34,13 +36,24 @@ class RetinaReachPredictor:
 
     def __init__(self, model_type: str = "efficientnet"):
         self.model_type = model_type
-        self.model_path = EFFICIENTNET_MODEL_PATH if model_type == "efficientnet" else BASELINE_MODEL_PATH
+        self.hf_wrapper = None
+        if model_type == "hf_efficientnet":
+            self.model_path = HF_MODEL_PATH
+        elif model_type == "efficientnet":
+            self.model_path = EFFICIENTNET_MODEL_PATH
+        else:
+            self.model_path = BASELINE_MODEL_PATH
         self.model = None
         self.load_error = None
         self.metadata = load_model_metadata()
         self._load()
 
     def _load(self):
+        if self.model_type == "hf_efficientnet":
+            self.hf_wrapper = HFRetinaReachModel(auto_download=True)
+            self.model = self.hf_wrapper.model
+            self.load_error = self.hf_wrapper.load_error
+            return
         if not self.model_path.exists():
             self.load_error = (
                 f"Trained model artifact not found at '{self.model_path.name}'. "
@@ -58,6 +71,8 @@ class RetinaReachPredictor:
 
     def predict(self, source) -> dict:
         """Run inference on a single retinal image (path, bytes, PIL, or ndarray)."""
+        if self.hf_wrapper is not None:
+            return self.hf_wrapper.predict(source)
         if not self.is_ready:
             raise RuntimeError(self.load_error or "Model is not loaded.")
 

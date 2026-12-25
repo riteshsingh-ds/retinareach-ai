@@ -18,6 +18,7 @@ from src.database import (
 )
 from src.gemini_assistant import ask_gemini_assistant
 from src.gradcam import generate_gradcam
+from src.hf_model_loader import HF_MODEL_PATH, HFRetinaReachModel
 from src.model_pipeline import RetinaReachPredictor
 from src.pdf_report import generate_screening_pdf
 from src.quality_check import STATE_SUITABLE, assess_retinal_quality, validate_uploaded_file
@@ -110,6 +111,27 @@ class TestRetinaReach(unittest.TestCase):
         finally:
             if old_key is not None:
                 os.environ["GEMINI_API_KEY"] = old_key
+
+    def test_hf_model_loading_compatibility_and_all_five_classes(self):
+        self.assertTrue(HF_MODEL_PATH.exists(), "HF efficientnet_b0_dr.keras should be cached.")
+        hf = HFRetinaReachModel(auto_download=False)
+        self.assertTrue(hf.is_ready, hf.load_error)
+        self.assertTrue(hf.compatibility.get("compatible"))
+
+        samples = sorted(SAMPLE_IMAGES_DIR.glob("*.png"))
+        pred = hf.predict(samples[0])
+        self.assertEqual(len(pred["probabilities_pct"]), 5)
+        self.assertEqual(len(pred["probabilities_raw"]), 5)
+        self.assertIn(pred["predicted_class"], DR_CLASSES)
+        self.assertLess(abs(sum(pred["probabilities_raw"]) - 1.0), 1e-3)
+
+        # Verify integration through RetinaReachPredictor and Grad-CAM
+        predictor = RetinaReachPredictor("hf_efficientnet")
+        self.assertTrue(predictor.is_ready)
+        pred2 = predictor.predict(samples[0])
+        self.assertEqual(pred2["model_type"], "hf_efficientnet")
+        gcam = generate_gradcam(predictor.model, samples[0], class_index=pred2["predicted_class"], mode="hf_efficientnet")
+        self.assertTrue(gcam["supported"])
 
 
 if __name__ == "__main__":

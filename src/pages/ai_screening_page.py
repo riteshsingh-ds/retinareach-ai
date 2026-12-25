@@ -167,7 +167,15 @@ def render_ai_screening_page(lang: str = "en"):
     with st.container():
         m1, m2, m3, m4 = st.columns(4)
         with m1:
-            model_choice = st.selectbox("Model Architecture", ["efficientnet", "baseline"], format_func=lambda x: "EfficientNetB0 (Primary)" if x == "efficientnet" else "Baseline 4-Block CNN")
+            model_choice = st.selectbox(
+                "Model Architecture",
+                ["hf_efficientnet", "efficientnet", "baseline"],
+                format_func=lambda x: (
+                    "EfficientNetB0 (Hugging Face)"
+                    if x == "hf_efficientnet"
+                    else ("EfficientNetB0 (Local)" if x == "efficientnet" else "Baseline 4-Block CNN")
+                ),
+            )
         with m2:
             patient_ref = st.text_input("Anonymous Patient Ref ID", placeholder="Auto-generated if blank")
         with m3:

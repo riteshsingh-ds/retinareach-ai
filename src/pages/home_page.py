@@ -1,5 +1,5 @@
 """Page 1: Executive Home Dashboard for RetinaReach."""
-from PIL import Image
+import base64
 import streamlit as st
 from src.camera_adapter import get_sample_retinal_images
 from src.config import (
@@ -116,12 +116,29 @@ def render_home_page(lang: str = "en"):
                 f'{info["badge"]}</span></div>',
                 unsafe_allow_html=True,
             )
-            matching = [s for s in samples if f"sample_class{idx}_" in s.name and s.exists()]
+            matching = [
+                s for s in samples
+                if s.exists() and (
+                    s.stem == f"sample_class{idx}" or s.name.startswith(f"sample_class{idx}_")
+                )
+            ]
+            # Prefer exact sample_class{idx}.{jpg,jpeg,png} first
+            matching.sort(key=lambda p: (0 if p.stem == f"sample_class{idx}" else 1, p.name))
             rendered = False
             if matching:
                 try:
-                    img = Image.open(matching[0]).convert("RGB")
-                    st.image(img, caption=f"Sample Class {idx} (Educational)", width="stretch")
+                    chosen = matching[0]
+                    ext = chosen.suffix.lower()
+                    mime = "image/jpeg" if ext in (".jpg", ".jpeg") else "image/png"
+                    b64 = base64.b64encode(chosen.read_bytes()).decode("ascii")
+                    st.markdown(
+                        f'<div style="text-align:center;">'
+                        f'<img src="data:{mime};base64,{b64}" alt="Sample Class {idx}" '
+                        f'style="width:100%;border-radius:10px;border:1px solid rgba(56,189,248,0.22);"/>'
+                        f'<div style="font-size:0.75rem;color:#94A3B8;margin-top:0.3rem;">Sample Class {idx} (Educational)</div>'
+                        f'</div>',
+                        unsafe_allow_html=True,
+                    )
                     rendered = True
                 except Exception:
                     rendered = False

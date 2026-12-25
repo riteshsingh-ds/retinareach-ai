@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+*.egg-info/
+
+# Secrets & Environment
+.env
+.streamlit/secrets.toml
+
+# Local Database & Runtime Artifacts
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+*.log
+temp_uploads/
+
+# Raw Dataset (10GB - NEVER upload to GitHub)
+archive*/
+colored_images/
+trainLabels.csv
+*.zip
+*.tar.gz
+
+# IDE
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
